@@ -1,3 +1,5 @@
+**UFO** / **Rocket** - Internal names for the S.S. Dolphin, although the former is much more common.
+
 **外** (soto) - outside; exterior.  UFO Parts with this internal name are significant parts of the S.S. Dolphin's hull when collected.
 
 **付属** (fuzoku) - being attached (to); being affiliated (to); belonging (to); going with.  UFO Parts with this internal name are visible on the S.S. Dolphin when collected.
