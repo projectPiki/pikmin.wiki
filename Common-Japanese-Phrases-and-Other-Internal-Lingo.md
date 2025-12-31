@@ -10,6 +10,16 @@
 
 **中** (naka) - inside; interior.  UFO Parts with this internal name are not visible on the S.S. Dolphin when collected.
 
+**Practice** - The Impact Site
+
+**Forest** - The Forest of Hope
+
+**Cave** - The Forest Navel
+
+**Yakushima** - The Distant Spring.  It is named for the real-life island [Yakushima](https://en.wikipedia.org/wiki/Yakushima), said to be Japan's [wettest place](https://www.climate-charts.com/Countries/JAPAN.html).
+
+**Last** - The Final Trial
+
 **敵** (teki) - menace; danger; threat; enemy.  A category of enemy in the code of Pikmin (see: `BTeki`, `NTeki`, `YTeki`, and `Teki` classes).
 
 **Colin** - Colin Reed did Main System Programming for Pikmin 1 (see: `plugPikiColin`, `PRINT_COLIN`).
