@@ -15,3 +15,24 @@ Speaking of Ghidra's C++ support, making proper classes and member functions is 
 4) If the function is already in a namespace but it is the wrong one, set the "Namespace" combo-box to Global.  In the "Enter Name" field, type in the fully namespace-qualified name of the function (e.g. `ayuID::Set`) and click "OK".  You should see that the scope name is a cyan color while the member function name is a royal blue.
 5) You only have to do this step once.  Once any functions exist in the namespace, find the namespace by name in the "Symbol Tree" widget (top left of the default layout) (use the "Filter" field to locate things by name).  If you see a green circle with a 'C' next to your namespace name, it is already a class.  If you see two black curly braces, it is still a namespace.  If it is a namespace, right click on it and choose "Convert to Class".  The functions in this namespace (now class) with the  `__thiscall` calling convention can now implicitly add (to their function parameters) a `this` pointer to the structure with the same name as the namespace you just converted to a class.
 6) This part sucks.  Ghidra isn't very smart about updating calling conventions now that you've told it about a new class.  In any member functions' "Decompilation" window, look for the `__thiscall` specifier between the return type and the function name (at the start of the function).  If it is not already there, right click the function name and choose "Edit Function Signature".  Change the "Calling Convention" combo-box to `__thiscall` and fix the incorrect parameters by hand (referencing decomp and/or the ILK symbol dump).  Sometimes, Ghidra has the "Use Custom Storage" checkbox checked because it is being extra stupid.  Uncheck that if you can (sometimes Ghidra fights you over it because of "register allocation" or some shit I don't fully get, just mess around until it's disabled by changing the return type or some parameter name until it stops reverting your change).  If the `__thiscall` specifier is already there but there is not an implicit `this` pointer to the struct-associated class/namespace, updating anything in the "Edit Function Signature" window should get Ghidra to wake up and update its shit.  Just rename a parameter or something.  Fuck, I love/hate this decompiler.
+
+In Ghidra's "Disassembly Listing" window, you will frequently see plate messages like the following:
+```
+**************************************************************
+* Stack 0xCC poison stubbed (__thiscall)                     *
+* 8d 7d bc b9 11 00 00 00 b8 cc cc cc cc f3 ab               *
+**************************************************************
+```
+```
+**************************************************************
+* Stack 0xCC poison stubbed (__stdcall)                      *
+* 8d bd bc fb ff ff b9 11 01 00 00 b8 cc cc cc cc f3 ab      *
+**************************************************************
+```
+```
+**************************************************************
+* `_chkesp` call-site stubbed                                *
+* 3b ec e8 f7 2a 24 00                                       *
+**************************************************************
+```
+These are the output of a two GhidraScripts I (Minty Meeo) wrote to make Ghidra suck less at decompiling MSVC debug binaries: [ChkespKiller.java](https://gist.github.com/Minty-Meeo/6e8257cb180bb5823b3ba4d806741edb) and [StackPoisonKiller.java](https://gist.github.com/Minty-Meeo/7458b4bd9ea7c5b65d26733f5ad9201d).  In short, these were easily-identifiable runtime debugging routines that absolutely choked up Ghidra's decompilation engine, and it only really became possible to use Ghidra for decompilation once they were stubbed with NOP instructions.  One really neat thing about the StackPoisonKiller script was it was possible to definitively(?) identify `__thiscall` functions and functions that were not (labeled `__stdcall` in what I hope was not ignorance).  The hex dump of bytes on the second line of the plate comment is the original binary instructions that were overwritten, should it ever become necessary to restore them (so far it hasn't been).
