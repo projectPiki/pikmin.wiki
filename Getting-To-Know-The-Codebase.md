@@ -45,7 +45,7 @@ Contains all of the code for `Boss`es, including:
 ### plugPikiOgawa
 Contains code for many 2D menus seen in-game.  TODO: explain what each file represents.  ogTutorialData.cpp is especially important.  `zen` namespace.
 
-## plugPikiYamashita
+### plugPikiYamashita
 Contains home-spun library code in the `zen` namespace, the `P2D` library which can be seen as a predecessor to the `J2D` library, particle effect code, and the `Teki` AI code for:
 - **TAIbeatle.cpp** - Armored Cannon Beetle
 - **TAIdororo.cpp** - Smoky Progg
