@@ -1,6 +1,6 @@
 The `main` function is in "src/sysBootup.cpp".
 
-A lot of classes in Pikmin 1 inherit from a family of intrusive linked list classes called "Nodes".  There is `ANode` (lowest base class), `CoreNode` (most common, extends `ANode`), `Node` (second most common, extents `CoreNode`), and a few other ones that only really serve one purpose.
+A lot of classes in Pikmin 1 inherit from a family of intrusive linked list classes called "Nodes".  There is `ANode` (lowest base class, short for "Age Node"), `CoreNode` (most common, extends `ANode`), `Node` (second most common, extents `CoreNode`), and a few other ones that only really serve one purpose.
 
 ### plugPikiColin
 Contains a lot of system programming things.  (TODO: Put some respect in my man Colin's name).
