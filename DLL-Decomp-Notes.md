@@ -1,4 +1,4 @@
-Static functions (e.g. `_Print` and `_Error` are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
+Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
 
 Weak functions (i.e. inline) seem to appear in the order they were declared; I assume after global functions are emitted.  This order also usually resembles the order of symbols scraped from the ILK (but not always?).
 
