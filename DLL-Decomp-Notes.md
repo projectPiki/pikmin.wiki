@@ -36,3 +36,17 @@ In Ghidra's "Disassembly Listing" window, you will frequently see plate messages
 **************************************************************
 ```
 These are the output of a two GhidraScripts I (Minty Meeo) wrote to make Ghidra suck less at decompiling MSVC debug binaries: [ChkespKiller.java](https://gist.github.com/Minty-Meeo/6e8257cb180bb5823b3ba4d806741edb) and [StackPoisonKiller.java](https://gist.github.com/Minty-Meeo/7458b4bd9ea7c5b65d26733f5ad9201d).  In short, these were easily-identifiable runtime debugging routines that absolutely choked up Ghidra's decompilation engine, and it only really became possible to use Ghidra for decompilation once they were stubbed with NOP instructions.  One really neat thing about the StackPoisonKiller script was it was possible to definitively(?) identify `__thiscall` functions and functions that were not (labeled `__stdcall` in what I hope was not ignorance).  The hex dump of bytes on the second line of the plate comment is the original binary instructions that were overwritten, should it ever become necessary to restore them (so far it hasn't been).
+
+The DLL is well-regarded for how nothing ever inlines, but `operator new` is an exception to that rule.  Ghidra's decompiled pseudocode will usually show `operator new`'s appearance in code like the following:
+```c
+alloc_result = System::alloc(CLASS_SIZE);
+new_counter = 3;
+if (alloc_result == 0) {
+  new_result = 0;
+}
+else {
+  new_result = SomeConstructorFunction(alloc_result, ...);
+}
+new_counter = 0xffffffff;
+```
+`new_counter` is a MSVC-generated variable seemingly for debug builds to count how many times `operator new` has been used in that function's scope.  `new_counter` is initialized to -1 extremely early in the function, before the `ExceptionList` stuff and even before base class and member initialization in constructors.  The first time `operator new` is used, `NEW_COUNTER` = 0; the second time, `new_counter` = 1; and so on.  `new_counter` is reassigned the value -1 after each `operator new` call is done.
