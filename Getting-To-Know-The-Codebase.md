@@ -26,7 +26,7 @@ Contains several home-spun libraries named for Nakata (`nlib`), as well as the `
 - **taikinoko.cpp** - Puffstool
 - **taimizinko.cpp** - Honeywisp, Honeywisp Generator
 - **tainapkid.cpp** - Swooping Snitchbug
-- **taiotimoti.cpp** - Wogpole
+- **taiotimoti.cpp** - Yellow Wollywog, Wollywog
 - **taipalm.cpp** - Pellet Posy
 - **taishell.cpp** - Pearly Clamclamp, Pearl, Rocket Pearl
 - **taiswallow.cpp** - Spotty Bulborb, Spotty Bulbear
@@ -41,6 +41,25 @@ Contains all of the code for `Boss`es, including:
 - **Pom.cpp**, **PomAi.cpp** - Candypop Bud
 - **Snake.cpp**, **SnakeAi.cpp**, **SnakeBody.cpp** - Burrowing Snagret
 - **Spider.cpp**, **SpiderAi.cpp**, **SpiderLeg.cpp** - Beady Long Legs
+
+### plugPikiOgawa
+Contains code for many 2D menus seen in-game.  TODO: explain what each file represents.  ogTutorialData.cpp is especially important.  `zen` namespace.
+
+## plugPikiYamashita
+Contains home-spun library code in the `zen` namespace, the `P2D` library which can be seen as a predecessor to the `J2D` library, particle effect code, and the `Teki` AI code for:
+- **TAIbeatle.cpp** - Armored Cannon Beetle
+- **TAIdororo.cpp** - Smoky Progg
+- **TAIhibaA.cpp** - Fire Geyser
+- **TAIkabekuiA.cpp** - Female Sheargrub
+- **TAIkabekuiB.cpp** - Male Sheargrub
+- **TAIkabekuiC.cpp** - Shearwig
+- **TAImar.cpp** - Puffy Blowhog
+- **TAImiurin.cpp** - Mamuta
+- **TAIotama.cpp** - Wogpole
+- **TAItamago.cpp** - Giant Egg
+- **TAItank.cpp** - Fiery Blowhog
+- **TAIusuba.cpp** - Antlion (Unused)
+
 
 ### Global Structs and Singletons
 TODO: Explain `gsys`, `playerState`, `seSystem`, `gameflow`, etc.
