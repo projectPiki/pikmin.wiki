@@ -6,6 +6,8 @@ TODO: Explain the purpose of each executable binary (sysBootup.exe, sysCore.dll,
 
 TODO: I think at some point we were able to determine the exact build flags from some build artifact left on the disc.  Is this true?  Can we document that?
 
+TODO: We should probably explain how to access the shared Ghidra repository on here.
+
 ## The order of functions in the DLL
 
 Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
