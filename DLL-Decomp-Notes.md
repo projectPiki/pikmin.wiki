@@ -1,12 +1,20 @@
+## The order of functions in the DLL
+
 Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
 
 Weak functions (i.e. inline) seem to appear in the order they were declared; I assume after global functions are emitted (in what TU?).  This order also usually resembles the order of symbols scraped from the ILK (but not always?).
 
 Global functions (i.e. non-static) appear in the same order as in the GCN build with no interruptions (save for emitted static functions / that thing where MetroWerks reverses the order of function definitions in a TU, I forget the setting).  This is very useful for locating UNUSED functions identified by the MetroWerks linker map.
 
+## Strategies for searching unknown territory: string literals
+
 String literals ARE YOUR FRIEND!  If you need to locate a function that hasn't been identified yet, look for string literals in that function (or adjacent functions using what you just learned above) and search program memory for them (Search > Memory, or keybind 's').  Note that Ghidra doesn't support anything beyond ASCII in the memory search for strings for some reason, so if you're searching for Shift-JIS strings it's super inconvenient.  Sometimes encoding the string to bytes and searching program memory for those bytes can work.  Sometimes...
 
+## Vtables are laid out differently: MWCC vs MSVC
+
 Vtables are different in MSVC's ABI.  In MetroWerks, all virtual member function pointers start at an 8 byte offset into the vtable (offset 0 points to the RTTI, offset 4 is always a word-sized zero unless something, idk).  In MSVC, the virtual member function pointers start at offset 0.  So basically, always subtract 8, right?  Well, not when there's DLL-exclusive member functions (e.g. ATX Server stuff).  Sorry!  Here's a pro-tip, however.  In the constructor for a class, you can pretty easily identify the vtable in memory when it is being written to the class.  I like to copy the address table from Ghidra's disassembly listing into a text document so I can manually count out the offsets of each member function.  Vtables are also super great for identifying unlabeled virtual methods!  Ghidra's C++ support sure is great, right? /s
+
+## Ghidra's limited C++ support and how to use it
 
 Speaking of Ghidra's C++ support, making proper classes and member functions is actually possible (though not well advertised).  For example, consider `ayuID` (which is currently already  proper class in the shared Ghidra repo).  Here is the step by step way to make the member functions of a class such as `ayuID` act properly in Ghidra:
 1) If one does not already exist, create an `ayuID` struct in the "Data Type Manager" (bottom left of the default layout) by right clicking on the "plugPiki.dll" data type library(?) and choosing New > Structure.  You can search for if one already exists with the "Filter" field
@@ -15,6 +23,8 @@ Speaking of Ghidra's C++ support, making proper classes and member functions is 
 4) If the function is already in a namespace but it is the wrong one, set the "Namespace" combo-box to Global.  In the "Enter Name" field, type in the fully namespace-qualified name of the function (e.g. `ayuID::Set`) and click "OK".  You should see that the scope name is a cyan color while the member function name is a royal blue.
 5) You only have to do this step once.  Once any functions exist in the namespace, find the namespace by name in the "Symbol Tree" widget (top left of the default layout) (use the "Filter" field to locate things by name).  If you see a green circle with a 'C' next to your namespace name, it is already a class.  If you see two black curly braces, it is still a namespace.  If it is a namespace, right click on it and choose "Convert to Class".  The functions in this namespace (now class) with the  `__thiscall` calling convention can now implicitly add (to their function parameters) a `this` pointer to the structure with the same name as the namespace you just converted to a class.
 6) This part sucks.  Ghidra isn't very smart about updating calling conventions now that you've told it about a new class.  In any member functions' "Decompilation" window, look for the `__thiscall` specifier between the return type and the function name (at the start of the function).  If it is not already there, right click the function name and choose "Edit Function Signature".  Change the "Calling Convention" combo-box to `__thiscall` and fix the incorrect parameters by hand (referencing decomp and/or the ILK symbol dump).  Sometimes, Ghidra has the "Use Custom Storage" checkbox checked because it is being extra stupid.  Uncheck that if you can, because it's pretty much always wrong.  I think this happens when Ghidra hasn't yet finished updating some internal data when you go to edit the function signature, or maybe it happens when you make a function Ghidra thought accepted no parameters into a `__thiscall` (I'm not 100% sure).  If Ghidra fights you over it because of "register allocation" or some shit I don't fully get, the fastest way to fix this is by unchecking it, rechecking it, clicking "OK" (this closes the window), reopening the "Edit Function Signature" window, and then finally unchecking the "Use Custom Storage" checkbox one more time.  If the `__thiscall` specifier is already there but there is not an implicit `this` pointer to the struct-associated class/namespace, updating anything in the "Edit Function Signature" window should get Ghidra to wake up and update its shit.  Just rename a parameter or something.  Fuck, I love/hate this decompiler.
+
+## Explaining "stubbed" assembly comments
 
 In Ghidra's "Disassembly Listing" window, you will frequently see plate messages like the following:
 ```
@@ -37,6 +47,8 @@ In Ghidra's "Disassembly Listing" window, you will frequently see plate messages
 ```
 These are the output of a two GhidraScripts I (Minty Meeo) wrote to make Ghidra suck less at decompiling MSVC debug binaries: [ChkespKiller.java](https://gist.github.com/Minty-Meeo/6e8257cb180bb5823b3ba4d806741edb) and [StackPoisonKiller.java](https://gist.github.com/Minty-Meeo/7458b4bd9ea7c5b65d26733f5ad9201d).  In short, these were easily-identifiable runtime debugging routines that absolutely choked up Ghidra's decompilation engine, and it only really became possible to use Ghidra for decompilation once they were stubbed with NOP instructions.  One really neat thing about the StackPoisonKiller script was it was possible to definitively(?) identify `__thiscall` functions and functions that were not (labeled `__stdcall` in what I hope was not ignorance).  The hex dump of bytes on the second line of the plate comment is the original binary instructions that were overwritten, should it ever become necessary to restore them (so far it hasn't been).
 
+## Recognizing Operator New in the DLL
+
 The DLL is well-regarded for how nothing ever inlines, but `operator new` is an exception to that rule.  Ghidra's decompiled pseudocode will usually show `operator new`'s appearance in code like the following:
 ```c
 alloc_result = System::alloc(CLASS_SIZE);
@@ -50,3 +62,25 @@ else {
 new_counter = 0xffffffff;
 ```
 `new_counter` is a MSVC-generated variable seemingly for debug builds to count how many times `operator new` has been used in that function's scope.  `new_counter` is initialized to -1 extremely early in the function, before the `ExceptionList` stuff and even before base class and member initialization in constructors.  The first time `operator new` is used, `NEW_COUNTER` = 0; the second time, `new_counter` = 1; and so on.  `new_counter` is reassigned the value -1 after each `operator new` call is done.
+
+## Differences in ABI: Vtables in MWCC vs MSVC
+
+In MWCC, vtables are added to a class exactly as soon as virtual methods are mentioned.  In MSVC, vtables are put as close to a zero-byte offset as is possible.  For example:
+```cpp
+struct MyStruct
+{
+  char a[4];
+  virtual void MyMethod();
+};
+```
+In MWCC, the vtable of `MyStruct` will be at offset 4 (following `MyStruct::a`).  In MSVC, the vtable of `MyStruct` will be at offset 0 (because nothing prevented it from doing so.  Consider this more advanced example:
+```cpp
+struct PodType
+{
+  char b[4];
+};
+struct MultipleInheritance : PodType, MyStruct
+{
+};
+```
+In MWCC, the vtable will be at offset 8 of `MultipleInheritance` (following `PodType` base class and `MyStruct::a`).  In MSVC, I *assume* the vtable will be at offset 4 of `MultipleInheritance` (following `PodType` base class and at the start of base class `MyStruct`), but I don't think I've actually seen proof of this yet.
