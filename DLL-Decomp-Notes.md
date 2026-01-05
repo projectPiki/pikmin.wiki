@@ -97,7 +97,7 @@ In MWCC, the vtable will be at offset 8 of `MultipleInheritance` (following `Pod
 
 ## Parameter passing order
 
-MSVC passes parameters to functions from right to left.  So for example (this is from `PcamCamera::printInfo`):
+MSVC passes parameters to functions from right to left.  So for example (this is from `PcamCamera::printInfo`, ignore the fact that the printf is technically wrong):
 
 ```cpp
 gfx.texturePrintf(font, x, y, "%2d,%3d,%4.0f,%4.0f,%4.0f,%3.2f,%3.2f,%3.2f",
