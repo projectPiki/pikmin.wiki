@@ -1,5 +1,11 @@
 The Windows build of Pikmin 1 was compiled using MSVC 6.0.  (TODO: Intns always said this, but I don't remember the source to this claim)
 
+TODO: Explain how we scraped symbols from the ILKs.  Explain how other symbols are known due to DLL exports.
+
+TODO: Explain the purpose of each executable binary (sysBootup.exe, sysCore.dll, plugPiki.dll, maybe the others too?)
+
+TODO: I think at some point we were able to determine the exact build flags from some build artifact left on the disc.  Is this true?  Can we document that?
+
 ## The order of functions in the DLL
 
 Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
