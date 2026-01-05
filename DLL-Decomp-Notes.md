@@ -61,7 +61,7 @@ else {
 }
 new_counter = 0xffffffff;
 ```
-`new_counter` is a MSVC-generated variable seemingly for debug builds to count how many times `operator new` has been used in that function's scope.  `new_counter` is initialized to -1 extremely early in the function, before the `ExceptionList` stuff and even before base class and member initialization in constructors.  The first time `operator new` is used, `NEW_COUNTER` = 0; the second time, `new_counter` = 1; and so on.  `new_counter` is reassigned the value -1 after each `operator new` call is done.
+`new_counter` is a MSVC-generated variable seemingly for debug builds to count how many times `operator new` has been used in that function's scope.  `new_counter` is initialized to -1 extremely early in the function, before the `ExceptionList` stuff and even before base class and member initialization in constructors.  The first time `operator new` is used, `new_counter` = 0; the second time, `new_counter` = 1; and so on.  `new_counter` is reassigned the value -1 after each `operator new` call is done.
 
 ## Differences in ABI: Vtables in MWCC vs MSVC
 
