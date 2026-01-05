@@ -1,3 +1,5 @@
+The Windows build of Pikmin 1 was compiled using MSVC 6.0.  (TODO: Intns always said this, but I don't remember the source to this claim)
+
 ## The order of functions in the DLL
 
 Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
