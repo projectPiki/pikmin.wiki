@@ -8,6 +8,10 @@ TODO: I think at some point we were able to determine the exact build flags from
 
 TODO: We should probably explain how to access the shared Ghidra repository on here.
 
+## Pro-Tips:
+
+Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eliminate unreachable code".  Fuck you, Ghidra.
+
 ## The order of functions in the DLL
 
 Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
