@@ -8,7 +8,7 @@ TODO: I think at some point we were able to determine the exact build flags from
 
 TODO: We should probably explain how to access the shared Ghidra repository on here.
 
-## Pro-Tips:
+## Cool Inaccessible Code Facts
 
 Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eliminate unreachable code".  Fuck you, Ghidra.
 
