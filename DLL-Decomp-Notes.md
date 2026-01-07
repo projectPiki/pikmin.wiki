@@ -12,6 +12,8 @@ TODO: We should probably explain how to access the shared Ghidra repository on h
 
 Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eliminate unreachable code".  Fuck you, Ghidra.
 
+In all seriousness, MSVC debug builds do not strip *any* dead code.  `while (true)` compiles as as `MOV EAX, 1`, `TEST EAX, EAX`, and `JZ`.  Crucial to this point: `if (false)` compiles as `XOR EAX, EAX`, `TEST EAX, EAX`, and `JNZ`.  Returns with inaccessible code after compile as a `JMP` instruction to the stack frame teardown.  If you don't disable this "feature", Ghidra only warns you (at the top of the pseudocode window) that it removed inaccessible code blocks at a given address.
+
 ## The order of functions in the DLL
 
 Local functions (i.e. static, e.g. `_Print` and `_Error`) are emitted by MSVC after the first function to use it.  If no function uses it, I think it will never be emitted.
