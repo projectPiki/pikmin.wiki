@@ -106,3 +106,7 @@ gfx.texturePrintf(font, x, y, "%2d,%3d,%4.0f,%4.0f,%4.0f,%3.2f,%3.2f,%3.2f",
 ```
 
 Calling `PcamCamera::getTargetDirection` will be the first thing you see happening at this call site.  `font` will be the second to last parameter you see being passed in before finally `gfx` is passed as the `this` parameter.  This is helpful to know for complex virtual function calls where Ghidra just kind of has to guess a few things and may not even accurately show all of the parameters being passed to the virtual function due to other complex things going on with the stack at that time.
+
+## The runtime intrinsic `_ftol`
+
+The MSVC ABI implements float to long conversion with `_ftol`, a helper function from MSVCTR(D).dll with a unique calling convention.  If you encounter `_ftol` in Ghidra and it is decompiling in a nonsensical way, edit the function signature to accept a float parameter, return a long parameter, enable "Use Custom Storage", and modify the float parameter's storage to be the register `ST0:10`.  See also: https://github.com/NationalSecurityAgency/ghidra/issues/1246
