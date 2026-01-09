@@ -14,7 +14,7 @@ Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eli
 
 In all seriousness, MSVC debug builds do not strip *any* dead code.  `while (true)` compiles as as `MOV EAX, 1`, `TEST EAX, EAX`, and `JZ`.  Crucial to this point: `if (false)` compiles as `XOR EAX, EAX`, `TEST EAX, EAX`, and `JNZ`.  Returns with inaccessible code after compile as a `JMP` instruction to the stack frame teardown.  If you don't disable this "feature", Ghidra only warns you (at the top of the pseudocode window) that it removed inaccessible code blocks at a given address.
 
-While you are here, also check "Use inplace assignment operators" to immediately improve your user-experience with Ghidra.  It allows Ghidra to recognize increment (`++`) and decrement (`--`) operators.
+While you are here, also check "Use inplace assignment operators" to immediately improve your user-experience with Ghidra.  It allows Ghidra to recognize increment (`++`) and decrement (`--`) operators, plus `+=`, `-=`, `*=`, `/=`, etc.
 
 ## The order of functions in the DLL
 
@@ -34,7 +34,7 @@ Vtables are different in MSVC's ABI.  In MetroWerks, all virtual member function
 
 ## Ghidra's limited C++ support and how to use it
 
-Speaking of Ghidra's C++ support, making proper classes and member functions is actually possible (though not well advertised).  For example, consider `ayuID` (which is currently already  proper class in the shared Ghidra repo).  Here is the step by step way to make the member functions of a class such as `ayuID` act properly in Ghidra:
+<aking proper classes and member functions is actually possible (though not well advertised) within Ghidra.  For example, consider `ayuID` (which is currently already  proper class in the shared Ghidra repo).  Here is the step by step way to make the member functions of a class such as `ayuID` act properly in Ghidra:
 1) If one does not already exist, create an `ayuID` struct in the "Data Type Manager" (bottom left of the default layout) by right clicking on the "plugPiki.dll" data type library(?) and choosing New > Structure.  You can search for if one already exists with the "Filter" field
 2) In the Structure Editor window that pops up, fill the "Name" field with the name of your class (e.g. `ayuID`) and optionally fill out any members of the class you are aware of (you can always change this later by choosing to edit the structure from the "Data Type Manager").
 3) In any member functions of `ayuID` that you have found in the program's memory, right click on the function's name and choose **Rename Function** (hotkey 'L').
