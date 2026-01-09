@@ -32,6 +32,16 @@ Weak functions (i.e. inline) seem to appear in the order they were declared; I a
 
 Global functions (i.e. non-static) appear in the same order as in the GCN build with no interruptions (save for emitted static functions / that thing where MetroWerks reverses the order of function definitions in a TU, I forget the setting).  This is very useful for locating UNUSED functions identified by the MetroWerks linker map.
 
+## Matching unused functions using the DLL
+
+If you are decompiling a function that only survived in the DLL (but has a known size via the MetroWerks linker map) and what you have decompiled matches the UNUSED size stated in the plate comment (and you are reasonably certain what you have written is correct), append "(Matching by size)" to the plate comment above the function to make it known that the function is as correct as we (currently) can guarantee.  For example:
+```
+/**
+ * @todo Documentation
+ * @note UNUSED Size: 00004C (Matching by size)
+ */
+```
+
 ## Strategies for searching unknown territory: string literals
 
 String literals ARE YOUR FRIEND!  If you need to locate a function that hasn't been identified yet, look for string literals in that function (or adjacent functions using what you just learned above) and search program memory for them (Search > Memory, or keybind 's').  Note that Ghidra doesn't support anything beyond ASCII in the memory search for strings for some reason, so if you're searching for Shift-JIS strings it's super inconvenient.  Sometimes encoding the string to bytes and searching program memory for those bytes can work.  Sometimes...
