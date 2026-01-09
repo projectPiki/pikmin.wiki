@@ -34,7 +34,7 @@ Vtables are different in MSVC's ABI.  In MetroWerks, all virtual member function
 
 ## Ghidra's limited C++ support and how to use it
 
-<aking proper classes and member functions is actually possible (though not well advertised) within Ghidra.  For example, consider `ayuID` (which is currently already  proper class in the shared Ghidra repo).  Here is the step by step way to make the member functions of a class such as `ayuID` act properly in Ghidra:
+Making proper classes and member functions is actually possible (though not well advertised) within Ghidra.  For example, consider `ayuID` (which is currently already  proper class in the shared Ghidra repo).  Here is the step by step way to make the member functions of a class such as `ayuID` act properly in Ghidra:
 1) If one does not already exist, create an `ayuID` struct in the "Data Type Manager" (bottom left of the default layout) by right clicking on the "plugPiki.dll" data type library(?) and choosing New > Structure.  You can search for if one already exists with the "Filter" field
 2) In the Structure Editor window that pops up, fill the "Name" field with the name of your class (e.g. `ayuID`) and optionally fill out any members of the class you are aware of (you can always change this later by choosing to edit the structure from the "Data Type Manager").
 3) In any member functions of `ayuID` that you have found in the program's memory, right click on the function's name and choose **Rename Function** (hotkey 'L').
