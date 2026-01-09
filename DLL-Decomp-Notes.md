@@ -14,6 +14,8 @@ TODO: Statements, unlike parameters, are evaluated left to right?  Or is that ju
 
 TODO: Can it be proven or at least heavily suggested when `+= ...` is used vs `= ... + ...`?
 
+TODO: `NsCalculation::calcMatrix3f` appears separately from `NsCalculation::calcMatrix` and `NsCalculation::calcJointPos` in the ILK, because it truly has zero XRefs in the DLL.  Can we explain that?
+
 ## Cool Inaccessible Code Facts
 
 Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eliminate unreachable code".  Fuck you, Ghidra.
