@@ -10,6 +10,10 @@ TODO: We should probably explain how to access the shared Ghidra repository on h
 
 TODO: Meeo!  Yes, the one writing this TODO!  Write about what the stack tells us about named variables!  `local_XX` vs `iVarX`!  Unnamed temporaries that end up on the stack!  Constructor patterns!  Definitive proof of ternaries?
 
+TODO: Statements, unlike parameters, are evaluated left to right?  Or is that just basic operator precedence rules?
+
+TODO: Can it be proven or at least heavily suggested when `+= ...` is used vs `= ... + ...`?
+
 ## Cool Inaccessible Code Facts
 
 Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eliminate unreachable code".  Fuck you, Ghidra.
