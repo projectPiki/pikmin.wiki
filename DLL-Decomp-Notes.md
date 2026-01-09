@@ -44,6 +44,8 @@ Speaking of Ghidra's C++ support, making proper classes and member functions is 
 
 A lot of functions in the DLL already are named things like `Snake::drawShape`, but the entire thing is the function name (including the `::`).  This is a hold-over from other contributors importing documentation from IDA Pro, which handles things differently.  One thing I failed to mention is how the "Edit Function Signature" menu will actually allow you to make symbols in exactly this same way because... reasons.  You *must* use the "Rename Function" menu for Ghidra to put the function in a namespace.  Anyway, you can put these IDA-imported symbols into a namespace proper by renaming the function and pressing "OK" with no changes.  A strange side-effect of this: if the function is already a `__thiscall`, Ghidra just... half-asses how it updates the function parameters?  You'll see something like `Boss *param_1_00,` instead of `Snake* this`.  To fix this, enter the "Edit Function Signature" window and change something, be it a parameter name, a parameter type, a return type, etc.  This will get Ghidra's ass in gear and correctly update the function signature.  If you see `void* this`, that means the namespace has not yet been converted to a class (follow the instructions above).
 
+The comment `/* WARNING: Load size is inaccurate */` in the decompilation window is also usually a clue that you forgot to convert a namespace into a class.
+
 ## Explaining "stubbed" assembly comments
 
 In Ghidra's "Disassembly Listing" window, you will frequently see plate messages like the following:
