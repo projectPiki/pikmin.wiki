@@ -8,7 +8,7 @@ TODO: I think at some point we were able to determine the exact build flags from
 
 TODO: We should probably explain how to access the shared Ghidra repository on here.
 
-TODO: Meeo!  Yes, the one writing this TODO!  Write about what the stack tells us about named variables!  `local_XX` vs `iVarX`!  Unnamed temporaries that end up on the stack!  Constructor patterns!  Definitive proof of ternaries?
+TODO: Meeo!  Yes, the one writing this TODO!  Write about what the stack tells us about named variables!  `local_XX` vs `iVarX`!  Unnamed temporaries that end up on the stack!  Constructor patterns!  Definitive proof of ternaries?  `this` pointer backed up only at first spot it needs to.
 
 TODO: Statements, unlike parameters, are evaluated left to right?  Or is that just basic operator precedence rules?
 
