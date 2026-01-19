@@ -1,5 +1,3 @@
-# Coding Style Guidelines
-
 The following opinionated coding style guidelines go beyond what is enforced by clang-format.  Please consider following them.
 
 ## Doxygen
