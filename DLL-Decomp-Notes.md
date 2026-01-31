@@ -105,7 +105,7 @@ new_counter = 0xffffffff;
 
 ## Operator New In sysCore.dll, Specifically
 
-in sysCore.dll, it would appear operator new is not inlined at all, for instance in `AyuCache::AyuCache`.  This reveals that operator new has a custom calling convention which accepts the `std::size_t count` parameter via the `EAX` register.
+in sysCore.dll, it would appear `operator new` is not inlined at all, for instance in `AyuCache::AyuCache`.  This reveals that `operator new` has a custom calling convention which accepts the `std::size_t count` parameter via the `EAX` register.
 
 ## Differences in ABI: Vtables in MWCC vs MSVC
 
