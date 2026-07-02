@@ -1,5 +1,3 @@
-The Windows build of Pikmin 1 was compiled using MSVC 6.0.  (TODO: Intns always said this, but I don't remember the source to this claim)
-
 TODO: Explain how we scraped symbols from the ILKs.  Explain how other symbols are known due to DLL exports.
 
 TODO: Explain the purpose of each executable binary (sysBootup.exe, sysCore.dll, plugPiki.dll, maybe the others too?)
@@ -15,6 +13,15 @@ TODO: Statements, unlike parameters, are evaluated left to right?  Or is that ju
 TODO: Can it be proven or at least heavily suggested when `+= ...` is used vs `= ... + ...`?
 
 TODO: `NsCalculation::calcMatrix3f` appears separately from `NsCalculation::calcMatrix` and `NsCalculation::calcJointPos` in the ILK, because it truly has zero XRefs in the DLL.  Can we explain that?  `NsCalculation::calcMtxDirect`, another unused function, appears next.
+
+## Original Build Environment
+
+From putting plugPiki.dll into [Detect-It-Easy](https://github.com/horsicq/detect-it-easy):
+* Operating system: Windows(95)[I386, 32-bit, DLL]
+* Compiler: EP:Microsoft Visual C/C++(6.0 (1720-8799))[DLL32]
+* Compiler: Microsoft Visual C/C++(12.00.8168)[C++]
+* Linker: Microsoft Linker(6.00.8168)
+* Tool: Visual Studio(6.0)
 
 ## Cool Inaccessible Code Facts
 
