@@ -62,10 +62,10 @@ void AgeNodeOptionBox::initialise(char *c, int t, int h, AtxService *service) {
 
 There are multiple interesting observations that can be made from this peek into the development environment of Pikmin 1:
 - Across the entire code snippet...
-  - Tabs, not spaces, were used for indentation (disgusting).
-  - Curly braces were written in the [Ratliff](https://en.wikipedia.org/wiki/Indentation_style#Ratliff) style, or at least they were by this particular programmer (befuddling).
-  - C-Style casts were preferred over C++'s `static_cast` (what a shame).
-  - Pointer declarations put asterisk touching the name, not the type (disagreeable).
+  - Tabs, not spaces, were used for indentation.
+  - Curly braces were written in the [Ratliff](https://en.wikipedia.org/wiki/Indentation_style#Ratliff) style, or at least they were by this particular programmer (genuinely befuddling).
+  - C-Style casts were preferred over C++'s `static_cast`.
+  - Pointer declarations put asterisk touching the name, not the type.
   - While not demonstrated, the horizontal line comments seem to imply that the original coding style had a line length limit of 90 columns.  Then again, knowing some of the insanely long single statements that exist elsewhere in the codebase, that seems unlikely.
   - Unlike our decompiled classes, [hungarian notation](https://en.wikipedia.org/wiki/Hungarian_notation) to differentiate member variables was not used.  We already knew this from several print statements around the rest of the codebase, so this is only further confirmation.
 - In `AgeGadgetOptionBox::finishCall`...
