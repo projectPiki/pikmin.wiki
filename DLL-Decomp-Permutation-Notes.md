@@ -55,3 +55,35 @@ int flags      = stream.readInt();
 mUseVolume     = ((u16)(u16)(u16)flags & 0x0001) != 0;
 mUseLightGroup = ((u16)(u16)(u16)flags & 0x4000) != 0;
 ```
+
+### For-Loop Iteration Statements Are Sensitive (from `AnimData::checkMask`)
+
+```cpp
+int bit = 0;
+for (int j = 0; j < 3; j++) {
+	if (mAnimInfo[i].mScale[j].mEntryNum == 1) {
+		mAnimInfo[i].mFlags |= (1 << bit);
+	}
+	bit++;
+}
+```
+
+The above for-loop is not codegen-equivalent to either of the below for-loops which are functionally equivalent in non-matching contexts.
+
+```cpp
+int bit = 0;
+for (int j = 0; j < 3; bit++, j++) {
+	if (mAnimInfo[i].mScale[j].mEntryNum == 1) {
+		mAnimInfo[i].mFlags |= (1 << bit);
+	}
+}
+```
+
+```cpp
+int bit = 0;
+for (int j = 0; j < 3; j++, bit++) {
+	if (mAnimInfo[i].mScale[j].mEntryNum == 1) {
+		mAnimInfo[i].mFlags |= (1 << bit);
+	}
+}
+```
