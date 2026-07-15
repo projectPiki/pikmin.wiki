@@ -87,3 +87,35 @@ for (int j = 0; j < 3; j++, bit++) {
 	}
 }
 ```
+
+### Chained assignment of primitive types
+
+Assigning one variable and then another with the same value generates the following two x86 instructions:
+```cpp
+void MyTestFunction()
+{
+	int a, b;
+
+	a = 1;
+	b = 1;
+}
+```
+```
+mov  dword ptr [ebp-0x4], 0x1
+mov  dword ptr [ebp-0x8], 0x1
+```
+
+While the following code is functionally equivalent, it is not codegen-equivalent as it generates the following three x86 instructions:
+```cpp
+void MyTestFunction()
+{
+	int a, b;
+
+	b = a = 1;
+}
+```
+```
+mov  dword ptr [ebp-0x4], 0x1
+mov  eax, [ebp-0x4]
+mov  [ebp-0x8], eax
+```
