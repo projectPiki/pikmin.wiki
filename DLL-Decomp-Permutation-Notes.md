@@ -144,3 +144,18 @@ mov  dword ptr [ebp-0x4], 0x1
 mov  eax, [ebp-0x4]
 mov  [ebp-0x8], eax
 ```
+
+## `int` to `unsigned int` to floating-point (`double`) conversion (in `BaseShape::read`)
+
+For context, `AyuStack::getFree` returns an `int`.
+
+```cpp
+int freeBefore = gsys->getHeap(SYSHEAP_App)->getFree();
+... // Other code runs
+PRINT("!!!!!!!!!!!!!!!!! COLLGRID USING %.2f kbytes\n",
+      (static_cast<size_t>(freeBefore - gsys->getHeap(SYSHEAP_App)->getFree())) / 1024.0f);
+```
+
+The above code contains an explicit cast from `int` to `unsigned int` (the typedef for `size_t` on the 32-bit MSVC 6.0) followed by an implicit cast to a floating-point type.  Normally, `int` to floating-point casts generate a 32-bit temporary on the stack to store the integer in so it can use the `FILD  dword ptr [ebp-0x??]` instruction to perform the `int` to `float` conversion (where `ebp-0x??` is the location of the compiler-generated temporary on the stack).  However, casting a signed `int` to an `unsigned int` *before* the floating-point cast makes the compiler generate a **64-bit** temporary on the stack so it can use the `FILD  qword ptr [ebp-0x??]` (note **`qword`**) instruction to perform the `int` to **`double`** conversion.  Populating the **64-bit** compiler-generated stack temporary takes two instructions:
+- First, the usual `mov  [ebp-0x??], eax` instruction (same as with normal `int` to `float` conversions).
+- Second, a `mov  dword ptr [ebp-0x??+4], 0` instruction to **zero-extend** the compiler-generated **64-bit** stack temporary (as it is unsigned).
