@@ -1,4 +1,29 @@
-### Downcasting, Masking, and Converting To `bool` in `Joint::read`
+### Discarded (and non-overloaded) operations are invisible (in `BaseShape::read`)
+
+Unfortunately, it would appear that MSVC does not emit any code for primitive calculations that are discarded (not stored in a named temporary or passed as a parameter to a function).  This means that the following two code examples will emit the **exact same** x86 instructions:
+
+```cpp
+freeBefore = gsys->getHeap(SYSHEAP_App)->getFree();
+...  // Other operations happen in-between, including calls to other functions
+(freeBefore - gsys->getHeap(SYSHEAP_App)->getFree()) / 1024.0f;
+```
+
+```cpp
+freeBefore = gsys->getHeap(SYSHEAP_App)->getFree();
+...  // Other operations happen in-between, including calls to other functions
+gsys->getHeap(SYSHEAP_App)->getFree();
+```
+
+This is devastating, as changing the former code example into the latter code example has several observable effects when compiling under MWCC:
+
+- The inlined code from `AyuStack::getFree` goes missing in both places.
+- The subtraction `freeBefore - gsys->getHeap(SYSHEAP_App)->getFree()` goes missing.
+  - The floating-point division by `1024.0f` was never present to begin with, but it seems to be the crux for why this discarded calculation survived under MWCC.
+- The stack gets inflated to the next multiple of 8.
+
+The implications this has for matching both the DOL and DLL are grim.
+
+### Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
 
 `Joint::mUseVolume` and `Joint::mUseLightGroup` are booleans.
 
