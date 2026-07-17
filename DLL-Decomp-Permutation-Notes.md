@@ -159,3 +159,53 @@ PRINT("!!!!!!!!!!!!!!!!! COLLGRID USING %.2f kbytes\n",
 The above code contains an explicit cast from `int` to `unsigned int` (the typedef for `size_t` on the 32-bit MSVC 6.0) followed by an implicit cast to a floating-point type.  Normally, `int` to floating-point casts generate a 32-bit temporary on the stack to store the integer in so it can use the `FILD  dword ptr [ebp-0x??]` instruction to perform the `int` to `float` conversion (where `ebp-0x??` is the location of the compiler-generated temporary on the stack).  However, casting a signed `int` to an `unsigned int` *before* the floating-point cast makes the compiler generate a **64-bit** temporary on the stack so it can use the `FILD  qword ptr [ebp-0x??]` (note **`qword`**) instruction to perform the `int` to **`double`** conversion.  Populating the **64-bit** compiler-generated stack temporary takes two instructions:
 - First, the usual `mov  [ebp-0x??], eax` instruction (same as with normal `int` to `float` conversions).
 - Second, a `mov  dword ptr [ebp-0x??+4], 0` instruction to **zero-extend** the compiler-generated **64-bit** stack temporary (as it is unsigned).
+
+### Enums Affect Matching (in `Joint::render`)
+
+For context, we are dealing with the following enum;
+
+```cpp
+class Joint {
+public:
+	enum VisibilityFlags {
+		NotVisible = 0,
+		Visible    = 1,
+	};
+	... // The rest of the class
+}
+```
+
+`Joint::render` starts with a very cursed `if` statement (note the logical NOT being used in conjunction with bitwise AND).  This code snippet was able to match the following x86 instructions.
+
+```cpp
+if (!mVisibilityFlag & 1) {
+	return;
+}
+```
+```
+xor   ecx, ecx
+cmp   dword ptr [eax+0x20], 0x0
+sete  cl
+and   ecx, 0x1
+test  ecx, ecx
+...
+```
+
+Interestingly, this same mistake also appears in `DGXGraphics::drawSingleMatpoly`.  To match with how that function uses the `Joint::VisibilityFlags` enum, I tried replacing the magic number `1` with the enumerated value `Visible`.  To my horror, this change broke matching, now generating the following x86 instructions.
+
+```cpp
+if (!mVisibilityFlag & Visible) {
+	return;
+}
+```
+```
+xor   ecx, ecx
+cmp   dword ptr [eax+0x20], 0x0
+sete  cl
+and   ecx, 0xff
+and   ecx, 0x1
+test  ecx, ecx
+...
+```
+
+An additional `and  ecx, 0xff` instruction appeared.  I was able to get this errant `and` instruction to go away by casting the enumerated `Visible` value to `int` before using it in the bitwise AND operation, but I guess that implies the devs didn't use an `enum` for this particular value.
