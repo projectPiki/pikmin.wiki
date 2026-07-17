@@ -145,7 +145,7 @@ mov  eax, [ebp-0x4]
 mov  [ebp-0x8], eax
 ```
 
-## `int` to `unsigned int` to floating-point (`double`) conversion (in `BaseShape::read`)
+### `int` to `unsigned int` to floating-point (`double`) conversion (in `BaseShape::read`)
 
 For context, `AyuStack::getFree` returns an `int`.
 
