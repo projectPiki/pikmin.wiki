@@ -247,3 +247,5 @@ mov  [ebp-0xa4], ecx
 ```
 
 There does not appear to be a way to clean up Ghidra's pseudocode to match the x86 assembly without there being at least one unwanted NEG instruction.
+
+Edit: this appears to be a common pattern for ternaries of integral value when either the true or false conditional value is `0`.
