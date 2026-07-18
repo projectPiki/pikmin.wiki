@@ -1,4 +1,4 @@
-### Discarded (and non-overloaded) operations are invisible (in `BaseShape::read`)
+### Discarded (and non-overloaded) pure operations are invisible (in `BaseShape::read`)
 
 Unfortunately, it would appear that MSVC does not emit any code for primitive calculations that are discarded (not stored in a named temporary or passed as a parameter to a function).  This means that the following two code examples will emit the **exact same** x86 instructions:
 
