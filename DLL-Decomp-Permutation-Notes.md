@@ -209,3 +209,41 @@ test  ecx, ecx
 ```
 
 An additional `and  ecx, 0xff` instruction appeared.  I was able to get this errant `and` instruction to go away by casting the enumerated `Visible` value to `int` before using it in the bitwise AND operation, but I guess that implies the devs didn't use an `enum` for this particular value.
+
+### The strangest thing I've seen a ternary do (in `Joint::render`)
+
+I don't know why, but this code snippet compiles to the following instructions.
+
+```cpp
+int normalStride = (mesh->mFeatureFlags & 0x10000) ? 3 : 1;
+```
+```
+mov  eax, [ebp-0x80]  #                    (mesh
+mov  ecx, [eax+0x2c]  #                    (mesh->mFeatureFlags
+and  ecx, 0x10000     #                    (mesh->mFeatureFlags & 0x10000)
+neg  ecx              # // Two's Complement Negation?
+sbb  ecx, ecx         # // Integer Subtraction With Borrow?
+and  ecx, 0x2         # // Logical AND?
+and  ecx, 0x1         # // Logical AND again?
+mov  [ebp-0xa4], ecx  # int normalStride = the result of all that
+```
+
+Ghidra interprets that x86 to mean this line of code.  However, compiling exactly that produces the following non-matching x86.
+
+```cpp
+int normalStride = (-(uint)((mesh->mFeatureFlags & 0x10000U) != 0) & 2) + 1;
+```
+```
+mov  eax, [ebp-0x80]
+mov  ecx, [eax+0x2c]
+and  ecx, 0x10000
+neg  ecx
+sbb  ecx, ecx
+neg  ecx              # Additional Two's Compliment Negation instruction
+neg  ecx              # Additional Two's Compliment Negation instruction
+and  ecx, 0x2
+and  ecx, 0x1
+mov  [ebp-0xa4], ecx
+```
+
+There does not appear to be a way to clean up Ghidra's pseudocode to match the x86 assembly without there being at least one unwanted NEG instruction.
