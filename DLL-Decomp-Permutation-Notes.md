@@ -249,3 +249,9 @@ mov  [ebp-0xa4], ecx
 There does not appear to be a way to clean up Ghidra's pseudocode to match the x86 assembly without there being at least one unwanted NEG instruction.
 
 Edit: this appears to be a common pattern for ternaries of integral value when either the true or false conditional value is `0`.
+
+### CMP instruction "regswaps" with pure operations (In `Navi::releasePikis`)
+
+The condition `colorIdx1 == pikiList[pikiIdx]->mColor` compiles to `cmp  [ebp-0x394], ecx`.
+
+The condition `pikiList[pikiIdx]->mColor == colorIdx1` compiles to `cmp  ecx, [ebp-0x394]'.
