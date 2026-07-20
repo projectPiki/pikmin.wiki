@@ -254,4 +254,4 @@ Edit: this appears to be a common pattern for ternaries of integral value when e
 
 The condition `colorIdx1 == pikiList[pikiIdx]->mColor` compiles to `cmp  [ebp-0x394], ecx`.
 
-The condition `pikiList[pikiIdx]->mColor == colorIdx1` compiles to `cmp  ecx, [ebp-0x394]'.
+The condition `pikiList[pikiIdx]->mColor == colorIdx1` compiles to `cmp  ecx, [ebp-0x394]`.
