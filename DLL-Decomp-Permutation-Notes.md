@@ -53,7 +53,7 @@ if (colorDist < maxSepDist) {
 ...
 ```
 
-Be wary of these non-matching trap on both the MSVC and MWCC ends when implementing previously undiscovered named constants.  Final note: the topic discussed in this section likely applies to `Timers::draw` and `FastGrid::renderAIGrid2D`, as I have witnessed those functions having trouble with `const` in the past.
+Be wary of these non-matching traps on both the MSVC and MWCC ends when implementing previously undiscovered named constants.  Final note: the topic discussed in this section likely applies to `Timers::draw` and `FastGrid::renderAIGrid2D`, as I have witnessed those functions having trouble with `const` in the past.
 
 Addendum: As it would turn out, `getCameraSafeAngle` contains another `const` meme, this time a named floating-point constant that must **not** be made const, or else regswaps occur at the end of the function!  Const is super scary.
 
@@ -67,7 +67,6 @@ PRINT("minIndex = %d ang = %.1f\n", minIndex, minIndex * angleInc / PI * 180.0f)
 return minIndex * angleInc;
 ...
 ```
-
 
 ### Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
 
