@@ -23,6 +23,38 @@ This is devastating, as changing the former code example into the latter code ex
 
 The implications this has for matching both the DOL and DLL are grim.
 
+### CONST MEMES (in `getCameraSafeAngle` and `Navi::releasePikis`)
+
+Yes, it's true.  MSVC and MWCC handle `const` in funny ways.  Furthermore, the behavior varies between primitive integers and primitive floating-point types.
+
+First lets consider this named integer constant in `getCameraSafeAngle` (from "kmath.cpp"):
+
+```cpp
+int numPointsToCheck = 20;
+...
+f32 distanceInc = distanceToCheck / numPointsToCheck;
+...
+for (pointCount = 0; pointCount < numPointsToCheck; pointCount++) {
+...
+```
+
+If I were to make `numPointsToCheck` a `const int`, then MSVC debug treats all uses of that variable as a constant expression and uses the *immediate* value stored within it instead of loading the stored value from the stack.  Furthermore, the presence of a const variable causes MSVC to inflate the stack as if there was an unused and uninitialized variable.
+
+Next let's consider this named floating-point constant in `Navi::releasePikis`.  Unlike `const int`s, MSVC debug does not substitute access to this named constant with the immediate value.  This is in contrast to `MWCC` which is capable of doing so with optimizations turned on.  However, without the `const` type qualifier, `MWCC` will *inflate the stack* as if there was an unused and uninitialized variable.
+
+```cpp
+const f32 maxSepDist = 18.0f;
+...	
+if (dist < maxSepDist) {
+	dist = maxSepDist - dist;
+...
+if (colorDist < maxSepDist) {
+	colorDist = (maxSepDist - colorDist);
+...
+```
+
+Be wary of these non-matching trap on both the MSVC and MWCC ends when implementing previously undiscovered named constants.  Final note: the topic discussed in this section likely applies to `Timers::draw` and `FastGrid::renderAIGrid2D`, as I have witnessed those functions having trouble with `const` in the past.
+
 ### Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
 
 `Joint::mUseVolume` and `Joint::mUseLightGroup` are booleans.
