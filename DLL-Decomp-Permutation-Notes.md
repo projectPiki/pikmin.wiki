@@ -61,7 +61,7 @@ Addendum: As it would turn out, `getCameraSafeAngle` contains another `const` me
 f32 angleInc = TAU / 8;
 ...
 f32 theta = angleInc * scoreIdx;
-```
+...
 // Regswaps happen in this code
 PRINT("minIndex = %d ang = %.1f\n", minIndex, minIndex * angleInc / PI * 180.0f);
 return minIndex * angleInc;
