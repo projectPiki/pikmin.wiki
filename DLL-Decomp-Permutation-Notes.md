@@ -312,3 +312,23 @@ trisInRoomCount++;
 ```cpp
 mCollGroupList[room]->mTriangleList[trisInRoomCount++] = &mCollTriList[j];
 ```
+
+### Braced Initialization Of Primitive Type Arrays Looks Like Individual Initialization Of Elements (In `OGLGraphics::setClippingPlane`)
+
+The following two code snippets generate the exact same x86 assembly.
+
+```cpp
+GLdouble glPlaneEquation[4] = {
+	plane->mNormal.x,
+	plane->mNormal.y,
+	plane->mNormal.z,
+	plane->mOffset,
+};
+```
+```cpp
+GLdouble glPlaneEquation[4];
+glPlaneEquation[0] = plane->mNormal.x;
+glPlaneEquation[1] = plane->mNormal.y;
+glPlaneEquation[2] = plane->mNormal.z;
+glPlaneEquation[3] = plane->mOffset;
+```
