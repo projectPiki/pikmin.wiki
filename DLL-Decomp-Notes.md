@@ -4,8 +4,6 @@ TODO: Explain the purpose of each executable binary (sysBootup.exe, sysCore.dll,
 
 TODO: I think at some point we were able to determine the exact build flags from some build artifact left on the disc.  Is this true?  Can we document that?
 
-TODO: We should probably explain how to access the shared Ghidra repository on here.
-
 TODO: Meeo!  Yes, the one writing this TODO!  Write about what the stack tells us about named variables!  `local_XX` vs `iVarX`!  Unnamed temporaries that end up on the stack!  Constructor patterns!  Definitive proof of ternaries?  `this` pointer backed up only at first spot it needs to.  Primitive types taken by reference (e.g. `f32&`) look like named locals, but are actually unnamed temporaries.
 
 TODO: Statements, unlike parameters, are evaluated left to right?  Or is that just basic operator precedence rules?
