@@ -21,6 +21,30 @@ From putting plugPiki.dll into [Detect-It-Easy](https://github.com/horsicq/detec
 * Linker: Microsoft Linker(6.00.8168)
 * Tool: Visual Studio(6.0)
 
+## Setting Up The `dll-decomp` Branch
+
+You will need to acquire some files from Microsoft Visual C++ 6.0.  It's abandonware and it's out there.
+
+In the Pikmin repository, `tools/vs6/` needs three sub-directories:
+- `bin/`
+  - From `VS98\VC98\BIN`, copy **CL.EXE**  **C1.DLL**  **C1XX.DLL**  **C2.DLL**  **LINK.EXE**  **LIB.EXE**  **NMAKE.EXE**  **CVTRES.EXE**
+  - From `VS98\COMMON\MSDEV98\BIN`, copy **MSPDB60.DLL**  **MSDIS110.DLL**  **MSOBJ10.DLL**  **RC.EXE**  **RCDLL.DLL**
+- `include/`
+  - Copy **whole contents** of `VS98\VC98\INCLUDE\`
+- `lib/`
+  - Copy **whole contents** of `VS98\VC98\LIB\`
+
+Run `python configure_win.py` to switch to compiling the DLL, then run `python objdiff_target.py win` to switch Objdiff to diffing the DLL.  You might need to restart Objdiff.  The Ninja build script currently has the following options (they are also presented to you after running the previous two commands):
+
+```
+ninja -f build/win/build.ninja                 # compile all
+ninja -f build/win/build.ninja <module>        # compile one module
+ninja -f build/win/build.ninja <module>.link   # link that DLL
+ninja -f build/win/build.ninja target          # carve raw objdiff targets (full report)
+ninja -f build/win/build.ninja dedup           # build the decluttered (deduped) GUI tree
+ninja -f build/win/build.ninja objdiff         # BOTH trees (use this so raw + GUI stay in sync)
+```
+
 ## Cool Inaccessible Code Facts
 
 Navigate to Edit > Tool Options > Options > Decompiler > Analysis.  Uncheck "Eliminate unreachable code".  Fuck you, Ghidra.
