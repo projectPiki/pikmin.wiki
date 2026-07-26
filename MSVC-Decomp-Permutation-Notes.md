@@ -332,3 +332,21 @@ glPlaneEquation[1] = plane->mNormal.y;
 glPlaneEquation[2] = plane->mNormal.z;
 glPlaneEquation[3] = plane->mOffset;
 ```
+
+### `CDQ`, `AND`, `ADD`, then `SAR` with no stack temporaries = signed division by power of 2.  (In `Texture::decodeData`)
+
+- **CDQ**: Convert Doubleword to Quadword.  Doubles the size of the operand in register EAX by means of sign extension and stores the result in register EDX:EAX.
+- **SAR**: Arithmetic Right-Shift.
+
+This math operation compiles to the following x86 instructions:
+```cpp
+int gxOffset;
+... gxOffset / 16 ...
+```
+```
+mov  eax, [ebp-0xbc]
+cdq
+and  edx, 0xf
+add  eax, edx
+sar  eax, 0x4
+```
