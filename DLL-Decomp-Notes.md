@@ -173,3 +173,7 @@ Calling `PcamCamera::getTargetDirection` will be the first thing you see happeni
 ## The runtime intrinsic `_ftol`
 
 The MSVC ABI implements float to long conversion with `_ftol`, a helper function from MSVCTR(D).dll with a unique calling convention.  If you encounter `_ftol` in Ghidra and it is decompiling in a nonsensical way, edit the function signature to accept a float parameter, return a long parameter, enable "Use Custom Storage", and modify the float parameter's storage to be the register `ST0:10`.  See also: https://github.com/NationalSecurityAgency/ghidra/issues/1246
+
+## `__thiscall` calling convention with variadic arguments
+
+Member functions with the `__thiscall` calling convention typically pass the `this` parameter via the `ECX` register and all other parameters by pushing them to the stack, however `__thiscall` functions with variadic arguments (`...` at the end of the parameter list) will instead push the `this` parameter as the first argument to the stack.  Ghidra (11.3 in my case) does not know do this, so you'll need to edit the function signature to Use Custom Storage and manually input the Storage locations for every parameter.
