@@ -68,6 +68,115 @@ return minIndex * angleInc;
 ...
 ```
 
+### Redundant Parenthesis Affect Matching (Many Examples)
+
+It would appear that MSVC debug make no effort to eliminate redundant parenthesis in expressions, and this affects the order of operations in expressions and can even suppress a micro-optimization with floating-point values that MSVC does even with optimizations disabled.
+
+#### Copying Floats (in `Creature::moveRotation`)
+
+Without parenthesis, MSVC will use a general-purpose register to copy a floating-point value from one memory location to another.
+```cpp
+mSRT.r.y = mFaceDirection;
+```
+```
+mov   ecx, [ebp-0x4]
+mov   edx, [ebp-0x4]
+mov   eax, [edx+0xa0]
+mov   [ecx+0x8c], eax
+```
+
+With parenthesis, MSVC will use the `ST0` register to copy a floating-point value from one memory location to another.
+```cpp
+mSRT.r.y = (mFaceDirection);
+```
+```
+mov   ecx, [ebp-0x4]
+fld   st, dword ptr [ecx+0xa0]
+mov   edx, [ebp-0x4]
+fstp  dword ptr [ecx+0x8c], st
+```
+
+#### `Parms::operator()` Call-Sites
+
+In nearly every place that the return value of `f32& Parm<f32>::operator()` is used, it would appear that the statement must be wrapped in redundant parenthesis for it to match in the DLL.  Why is that?  Well, it's obvious from the complexity of the interface to access these parameters in `CreatureProp` derivatives (and `AIConstant` as well) that a macro must have been used in the original source code.  It is good practice in C/C++ to wrap the contents of a macro in redundant parenthesis to ensure it behaves like an lvalue / callable regardless of operator precedence.  We too have written our own macros to make writing decompiled code easier, but it would appear that our initial design was slightly inaccurate.
+
+For context, this is one of the macros that existed in the codebase before this issue was solved (for "Spider" aka Beady Long Legs):
+```cpp
+#define C_SPIDER_PROP(spider) (static_cast<SpiderProp*>((spider)->mProps)->mSpiderProps)
+```
+Example usage which expands to the following:
+```cpp
+C_SPIDER_PROP(mSpider).mDropTimer()
+```
+```cpp
+(static_cast<SpiderProp*>((mSpider)->mProps)->mSpiderProps).mDropTimer()
+```
+
+While it was possible to fix matching by simply wrapping all statements utilizing the return value of `Parm::operator()` in parenthesis, it made more sense to revise our macros in an attempt to match how it was written in the original source code:
+```cpp
+#define C_SPIDER_PARM(spider, parm) (static_cast<SpiderProp*>((spider)->mProps)->mSpiderProps.parm())
+```
+Example usage which expands to the following:
+```cpp
+C_SPIDER_PARM(mSpider, mDropTimer)
+```
+```cpp
+(static_cast<SpiderProp*>((mSpider)->mProps)->mSpiderProps.mDropTimer())
+```
+
+#### Redundant Precision Cast (in `SpiderLeg::init`)
+
+It was previously discovered that redundantly casting the `float&` return value of a `Parm::operator()` call to `double` only for it to be implicitly cast back to `float` also fixed matching in the DLL, however this broke matching in the DOL so it couldn't have been the true fix for this specific issue.
+
+```cpp
+mFootRaiseHeightList[i] = (double)C_SPIDER_PROP(mSpider)._264();
+```
+
+Still, because the symptoms in the DLL looked identical, this redundant precision cast permutation could be the fix for other trouble-spots if the redundant parenthesis permutation does not work.
+
+#### The `SQUARE` Macro (in `Quat::fromMat3f`)
+
+Since properly-parenthesized macros change codegen, it's only natural that any macros we have fabricated could cause issues for matching the DLL.  Indeed, this was the case for the `SQUARE` macro from "sysMath.h".
+
+When defined like this:
+```cpp
+#define SQUARE(v) ((v) * (v))
+```
+This statement from `Quat::fromMat3f` (expanded in the following code block) would break:
+```cpp
+f32 t = 1.0f / sqrtf(SQUARE(s) + SQUARE(v.x) + SQUARE(v.y) + SQUARE(v.z));
+```
+```cpp
+f32 t = 1.0f / sqrtf(((s) * (s)) + ((v.x) * (v.x)) + ((v.y) * (v.y)) + ((v.z) * (v.z)));
+```
+
+Strangely, the redundantly parenthesized squaring of `v.x` does not break matching, but the other three squarings do.  For example, `((s) * (s))` compiles to this x86 assembly while `(s * s)` compiles to the following x86 assembly:
+```
+mov   eax, [ebp-0x4]
+fld   st, dword ptr [eax+0xc]
+mov   ecx, [ebp-0x4]
+fmul  st, dword ptr [ecx+0xc]
+```
+```
+mov   eax, [ebp-0x4]
+mov   ecx, [ebp-0x4]
+fld   st, dword ptr [eax+0xc]
+fmul  st, dword ptr [ecx+0xc]
+```
+
+It was therefore necessary to redefine `SQUARE` to expand like this, leaving it up to the user to properly parenthesize the input when necessary.
+```cpp
+#define SQUARE(v) (v * v)
+```
+This does not matter to most places using the `SQUARE` macro, but did affect code in `Light::setLightSpot` which expanded to the following incorrect code:
+```cpp
+f32 tmp = SQUARE(1.0f - cosTheta);
+```
+```cpp
+f32 tmp = (1.0f - cosTheta * 1.0f - cosTheta);
+```
+Be wary of this unfortunate forced design flaw of the `SQUARE` macro when using it for matching or modding purposes.
+
 ### Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
 
 `Joint::mUseVolume` and `Joint::mUseLightGroup` are booleans.
