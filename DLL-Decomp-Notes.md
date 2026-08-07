@@ -165,10 +165,11 @@ MSVC passes parameters to functions from right to left.  So for example (this is
 ```cpp
 gfx.texturePrintf(font, x, y, "%2d,%3d,%4.0f,%4.0f,%4.0f,%3.2f,%3.2f,%3.2f",
                   90 - int(NMathF::r2d(mPolarDir.mInclination)), int(getFov()),
-                  mCurrDistance, mPolarDir.mRadius, mStoredRadius, angle, getTargetDirection());
+                  mCurrDistance, mPolarDir.mRadius, mStoredRadius, angle1,
+                  getTargetDirection(), mDistanceMultiplier);
 ```
 
-Calling `PcamCamera::getTargetDirection` will be the first thing you see happening at this call site.  `font` will be the second to last parameter you see being passed in before finally `gfx` is passed as the `this` parameter.  This is helpful to know for complex virtual function calls where Ghidra just kind of has to guess a few things and may not even accurately show all of the parameters being passed to the virtual function due to other complex things going on with the stack at that time.
+Pushing `mDistanceMultiplier` will be the first thing you see happening at this call site, followed by calling `PcamCamera::getTargetDirection`.  `font` will be the second to last parameter you see being pushed before finally `gfx` is pushed as the `this` parameter (because variadic `__thiscall` functions don't use the ECX register for `this`).  This is helpful to know for complex virtual function calls where Ghidra just kind of has to guess a few things and may not even accurately show all of the parameters being passed to the virtual function due to other complex things going on with the stack at that time.
 
 ## The runtime intrinsic `_ftol`
 
