@@ -459,3 +459,32 @@ and  edx, 0xf
 add  eax, edx
 sar  eax, 0x4
 ```
+
+### Unreachable Code Acts Weird (in `ActAttack::findTarget`)
+
+Pure variable initialization and constructor calls seem to not exist in unreachable code following early return statements.
+
+```cpp
+Creature* ActAttack::findTarget()
+{
+	return nullptr;
+
+	f32 minDist = 12800.0f;      // Variable goes uninitialized.
+	Creature* target = nullptr;  // Same here.
+
+	Iterator iter(mTargetObjectPool);  // `Iterator` doesn't have a default constructor, yet `iter` goes uninitialized.
+	CI_LOOP(iter)
+	{
+		Creature* creature = *iter;  // This initialization DOES happen, because `Iterator::operator*` is not pure.
+		if (roughCull(mPiki, creature, minDist)) {
+			continue;
+		}
+		f32 dist = qdist2(creature, mPiki);  // Same here for the same reasons.
+		if (creature->isAlive() && creature->isVisible() && !creature->isFlying() && dist < minDist) {
+			minDist = dist;
+			target  = creature;
+		}
+	}
+	return target;
+}
+```
