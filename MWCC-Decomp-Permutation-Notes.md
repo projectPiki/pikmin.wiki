@@ -1,6 +1,6 @@
 ### `mr` vs `addi` memes
 
-This is a deep topic with many examples, but basically there are two ways to copy a value from one GPR to another: `or rD, rS, r0` (aka `mr rD, rS`) and `add rD, rS, r0`.  Both work because GPR0 is treated as the literal value zero in certain contexts.  Which one does MetroWerks use?  It depends!
+This is a deep topic with many examples, but basically there are two ways to copy a value from one GPR to another: `or rD, rS, r0` (aka `mr rD, rS`) and `add rD, rS, r0` (aka `addi rD, rS, 0`).  Both work because GPR0 is treated as the literal value zero in certain contexts.  Which one does MetroWerks use?  It depends!
 
 Regretfully, we have reached 100% matching in the DOL without well-documenting the `mr` vs `addi` memes we fought along the way, but today I revisted one during DLL decompilation that was well-documented with a comment in `UfoItem::StartAI`.  (TODO: link to commit with fix).  For context, `UfoItem::mEngineParticleGenList` is a `zen::particleGenerator* [4][4]`.
 
