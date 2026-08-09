@@ -4,7 +4,7 @@ The following opinionated coding style guidelines go beyond what is enforced by 
 
 ### Function Plate Comments
 
-This codebase is annotated with Doxygen plate comments in source files only (not in header files).  Doxygen comments look like the following:
+This codebase is annotated with Doxygen plate comments.  Doxygen plate comments look like the following:
 
 ```c
 /**
@@ -14,7 +14,7 @@ This codebase is annotated with Doxygen plate comments in source files only (not
 
 Note the double asterisk on the opening multi-line comment; this is required for Doxygen to recognize the comment.  For documentation on the special commands (e.g. `@todo`, `@note`, `@brief`, etc.) found in Doxygen plate comments, visit this website: https://www.doxygen.nl/manual/commands.html.
 
-Many deadstripped functions from the original codebase (unused or auto-inlined) are included in this decomp with a message in the the Doxygen plate comment indicating the *known* function size from the (usually USA rev 1) MetroWerks linker map:
+Functions and data types should be annotated at their site of definition, not at any site(s) of declaration.  Many deadstripped functions from the original codebase (unused or auto-inlined) are included in this decomp with a message in the the Doxygen plate comment indicating the *known* function size from the (usually USA rev 1) MetroWerks linker map:
 
 ```c
 /**
@@ -32,7 +32,7 @@ If you are decompiling a completely unused function that only survived in the DL
  */
 ```
 
-If the function also includes the comment `// UNUSED FUNCTION` in its body, feel free to remove it.
+This is a temporary measure until an automated solution is devised for checking which unused functions are matching by size (if we ever get around to that).
 
 ### Member Single-Line Comments
 
