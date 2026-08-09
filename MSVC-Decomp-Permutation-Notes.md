@@ -518,3 +518,15 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 	return TRUE;
 }
 ```
+
+### Explicitly Defined Destructors Do Needless Work (in `RenderWindow::~RenderWindow`)
+
+In classes derived from a base containing virtual methods, it's possible to tell the difference between an compiler-generated destructor and an explicitly defined (and empty) destructor.  An explitly defined destructor will always re-set the virtual table member of the class.
+
+```
+mov   eax, [ebp-0x4]  # Load `this` pointer
+mov   dword ptr [eax], const RenderWindow::`vftable`
+...   # In destructors that actually do things, that code would go here.
+mov   ecx, [ebp-0x4]  # Load `this` pointer
+call  public: __thiscall UIWindow::~UIWindow(void)
+```
