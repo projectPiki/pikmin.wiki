@@ -519,7 +519,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 }
 ```
 
-### Explicitly Defined Destructors Do Needless Work (in `RenderWindow::~RenderWindow`)
+### Compiler-Generated Destructors Do Less Work (in `RenderWindow::~RenderWindow`)
 
 In classes derived from a base containing virtual methods, it's possible to tell the difference between an compiler-generated destructor and an explicitly defined (and empty) destructor.  An explitly defined destructor will always re-set the virtual table member of the class.
 
