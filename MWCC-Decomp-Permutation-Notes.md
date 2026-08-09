@@ -48,4 +48,4 @@ PRINT("** start AI (%.1f %.1f %.1f) : routeIndex = %d\n");
 mAnimator.initFlagMotions(level);  // HERE
 ```
 
-The compilation of the line I have marked with the comment `HERE` is what causes the optimized for-loop earlier in the function to switch from using `mr r3, r31` to using `addi r3, r31, 0x0`.  But why is that?  I... really don't know.  My best guess is that named variables `u8 level` behave differently from named parameters to inlined function bodies.
+The compilation of the line I have marked with the comment `HERE` is what causes the optimized for-loop earlier in the function to switch from using `mr r3, r31` to using `addi r3, r31, 0x0`.  But why is that?  I... really don't know.  My best guess is that named variables (using `u8 level` was necessary to match instruction ordering) behave differently from named parameters to inlined function bodies.
