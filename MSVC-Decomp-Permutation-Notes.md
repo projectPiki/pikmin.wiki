@@ -488,3 +488,33 @@ Creature* ActAttack::findTarget()
 	return target;
 }
 ```
+
+### The Curious Case Of The Switch Fakematch (In "attachModule.cpp")
+
+The following two implementations for `DllMain` compile to the exact same 100% matching x86 instructions.  This is because the line between named temporary variables and compiler-generated temporaries (such as a switch case temporary) is blurry in functions as simple as this one.  Still, it's surprising to me that a switch with only one case exactly resembles a weirdly formatted if-statement.
+
+```cpp
+BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
+{
+    DWORD fdwReasonCopy = fdwReason;
+    if (fdwReasonCopy != DLL_PROCESS_ATTACH) {
+        // Do nothing
+    } else {
+        g_hInst = hinstDLL;
+    }
+    return TRUE;
+}
+```
+```cpp
+BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
+{
+	switch (fdwReason) {
+	case DLL_PROCESS_ATTACH:
+	{
+		g_hInst = hinstDLL;
+		break;
+	}
+	}
+	return TRUE;
+}
+```
