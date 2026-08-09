@@ -489,7 +489,7 @@ Creature* ActAttack::findTarget()
 }
 ```
 
-### The Curious Case Of The Switch Fakematch (In "attachModule.cpp")
+### The Curious Case Of The Switch Fakematch (In `DllMain`)
 
 The following two implementations for `DllMain` compile to the exact same 100% matching x86 instructions.  This is because the line between named variables and compiler-generated temporaries (such as a switch case temporary) is blurry in functions as simple as this one.  Still, it's surprising to me that a switch with only one case exactly resembles a weirdly formatted if-statement.
 
