@@ -47,6 +47,45 @@ struct Collision
 };
 ```
 
+## Include Directive Organization
+
+Hi, Minty Meeo here.  The coding style guideline I am about to share is hardly enforced in the codebase at the time of writing.  However, it is one I strive to follow in any files I had a hand in first creating, and it would not be an extreme change to apply this rule across the entire codebase should I decide that's worth doing / worth my time, so here goes.
+
+There are typically four categories of headers that one may need to include at the top of any file:
+1. **Parent** : In header files, this is the "types.h" header which contains primitive typedefs and decompilation infrastructure necessary everywhere in the codebase.  In source files, this is the header which exports the functions and/or objects you are defining in that file.
+2. **Pikmin** : These are headers specific to the Pikmin codebase, e.g. "system.h", "Graphics.h", "CoreNode.h", "DebugLog.h", "GlobalGameOptions.h", etc.
+3. **Third-Party Library** : These are libraries from outside of the Pikmin codebase.  This includes truly external libraries (e.g. OpenGL, WinAPI) and libraries that were external but are a part of our decompiled repository (Dolphin OS).  JAudio and HVQM4 are a bit nebulous in this regard; as I am writing this I think I would consider them a category 2.5.  HVQM4 probably belongs in third-party.  JAudio especially blurs the line, as it also contains Pikmin-specific headers, so maybe put them in their own grouping between the two?  JAudio does contain a lot of headers from our decompilation process, so it probably deserves one regardless.
+4. **Standard Library** : Any headers that come from the C/C++ standard library.
+
+**Parent** and **Pikmin** include directives should always use double quotes (e.g. `#include "Stream.h"`).  **Third-Party Library** and **Standard Library** include directives should always use angle braces (e.g. `#include <stdio.h>`).
+
+The motivation for this organization scheme is to reduce the amount of dependency chains (files that rely on header A to include header B when really the file should have included header A in the first place).  Headers are sorted alphabetically in our clang-format rule, so it is necessary to insert an additional line between these header categories so they do not get all mixed up by clang-format.  There is room for exceptions, of course.  "bigFont.h" comes to mind, and so do the OS redirect files "OSExi.c", "OSSerial.c", and "OSUartExi.c".
+
+### Example Header File
+
+```cpp
+#ifndef _EXAMPLE_H
+#define _EXAMPLE_H
+
+#include "types.h"
+
+#include "Creature.h"
+#include "sysMath.h"
+#include "Texture.h"
+
+#include <Dolphin/os.h>
+#include <gl/gl.h>
+#include <windows.h>
+
+#include <math.h>
+#include <stddef.h>
+#include <string.h>
+
+// Header contents go here
+
+#endif
+```
+
 ## Hand-Written Assembly
 
 Operands following the instruction mnemonic should be aligned to at least two **spaces** after the longest instruction mnemonic in a block of code.
