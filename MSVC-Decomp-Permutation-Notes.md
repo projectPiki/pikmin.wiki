@@ -1,4 +1,4 @@
-### Discarded (and non-overloaded) pure operations are invisible (in `BaseShape::read`)
+## Discarded (and non-overloaded) pure operations are invisible (in `BaseShape::read`)
 
 Unfortunately, it would appear that MSVC does not emit any code for primitive calculations that are discarded (not stored in a named temporary or passed as a parameter to a function).  This means that the following two code examples will emit the **exact same** x86 instructions:
 
@@ -23,7 +23,7 @@ This is devastating, as changing the former code example into the latter code ex
 
 The implications this has for matching both the DOL and DLL are grim.
 
-### CONST MEMES (in `getCameraSafeAngle` and `Navi::releasePikis`)
+## CONST MEMES (in `getCameraSafeAngle` and `Navi::releasePikis`)
 
 Yes, it's true.  MSVC and MWCC handle `const` in funny ways.  Furthermore, the behavior varies between primitive integers and primitive floating-point types.
 
@@ -68,11 +68,11 @@ return minIndex * angleInc;
 ...
 ```
 
-### Redundant Parenthesis Affect Matching (Many Examples)
+## Redundant Parenthesis Affect Matching (Many Examples)
 
 It would appear that MSVC debug make no effort to eliminate redundant parenthesis in expressions, and this affects the order of operations in expressions and can even suppress a micro-optimization with floating-point values that MSVC does even with optimizations disabled.
 
-#### Copying Floats (in `Creature::moveRotation`)
+### Copying Floats (in `Creature::moveRotation`)
 
 Without parenthesis, MSVC will use a general-purpose register to copy a floating-point value from one memory location to another.
 ```cpp
@@ -96,7 +96,7 @@ mov   edx, [ebp-0x4]
 fstp  dword ptr [ecx+0x8c], st
 ```
 
-#### `Parms::operator()` Call-Sites
+### `Parms::operator()` Call-Sites
 
 In nearly every place that the return value of `f32& Parm<f32>::operator()` is used, it would appear that the statement must be wrapped in redundant parenthesis for it to match in the DLL.  Why is that?  Well, it's obvious from the complexity of the interface to access these parameters in `CreatureProp` derivatives (and `AIConstant` as well) that a macro must have been used in the original source code.  It is good practice in C/C++ to wrap the contents of a macro in redundant parenthesis to ensure it behaves like an lvalue / callable regardless of operator precedence.  We too have written our own macros to make writing decompiled code easier, but it would appear that our initial design was slightly inaccurate.
 
@@ -124,7 +124,7 @@ C_SPIDER_PARM(mSpider, mDropTimer)
 (static_cast<SpiderProp*>((mSpider)->mProps)->mSpiderProps.mDropTimer())
 ```
 
-#### Redundant Precision Cast (in `SpiderLeg::init`)
+### Redundant Precision Cast (in `SpiderLeg::init`)
 
 It was previously discovered that redundantly casting the `float&` return value of a `Parm::operator()` call to `double` only for it to be implicitly cast back to `float` also fixed matching in the DLL, however this broke matching in the DOL so it couldn't have been the true fix for this specific issue.
 
@@ -134,7 +134,7 @@ mFootRaiseHeightList[i] = (double)C_SPIDER_PROP(mSpider)._264();
 
 Still, because the symptoms in the DLL looked identical, this redundant precision cast permutation could be the fix for other trouble-spots if the redundant parenthesis permutation does not work.
 
-#### The `SQUARE` Macro (in `Quat::fromMat3f`)
+### The `SQUARE` Macro (in `Quat::fromMat3f`)
 
 Since properly-parenthesized macros change codegen, it's only natural that any macros we have fabricated could cause issues for matching the DLL.  Indeed, this was the case for the `SQUARE` macro from "sysMath.h".
 
@@ -177,7 +177,7 @@ f32 tmp = (1.0f - cosTheta * 1.0f - cosTheta);
 ```
 Be wary of this unfortunate forced design flaw of the `SQUARE` macro when using it for matching or modding purposes.
 
-### Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
+## Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
 
 `Joint::mUseVolume` and `Joint::mUseLightGroup` are booleans.
 
@@ -209,7 +209,7 @@ mUseLightGroup = (flags & 0xffff & 0x4000) != 0;
 
 When `flags` is a `u16`, `mov [ebp-0x14], ax` is emitted.  When `flags` is an `int`, `mov [ebp-0x14], eax` is emitted.
 
-### Experimenting with redundant AND operations in `Joint::read`
+## Experimenting with redundant AND operations in `Joint::read`
 
 The following combination of prior permutations generates two `and eax, 0xffff` instructions in a row:
 
@@ -235,7 +235,7 @@ mUseVolume     = ((u16)(u16)(u16)flags & 0x0001) != 0;
 mUseLightGroup = ((u16)(u16)(u16)flags & 0x4000) != 0;
 ```
 
-### For-Loop Iteration Statements Are Sensitive (from `AnimData::checkMask`)
+## For-Loop Iteration Statements Are Sensitive (from `AnimData::checkMask`)
 
 ```cpp
 int bit = 0;
@@ -267,7 +267,7 @@ for (int j = 0; j < 3; j++, bit++) {
 }
 ```
 
-### Chained assignment of primitive types
+## Chained assignment of primitive types
 
 Assigning one variable and then another with the same value generates the following two x86 instructions:
 ```cpp
@@ -299,7 +299,7 @@ mov  eax, [ebp-0x4]
 mov  [ebp-0x8], eax
 ```
 
-### `int` to `unsigned int` to floating-point (`double`) conversion (in `BaseShape::read`)
+## `int` to `unsigned int` to floating-point (`double`) conversion (in `BaseShape::read`)
 
 For context, `AyuStack::getFree` returns an `int`.
 
@@ -314,7 +314,7 @@ The above code contains an explicit cast from `int` to `unsigned int` (the typed
 - First, the usual `mov  [ebp-0x??], eax` instruction (same as with normal `int` to `float` conversions).
 - Second, a `mov  dword ptr [ebp-0x??+4], 0` instruction to **zero-extend** the compiler-generated **64-bit** stack temporary (as it is unsigned).
 
-### Enums Affect Matching (in `Joint::render`)
+## Enums Affect Matching (in `Joint::render`)
 
 For context, we are dealing with the following enum;
 
@@ -364,7 +364,7 @@ test  ecx, ecx
 
 An additional `and  ecx, 0xff` instruction appeared.  I was able to get this errant `and` instruction to go away by casting the enumerated `Visible` value to `int` before using it in the bitwise AND operation, but I guess that implies the devs didn't use an `enum` for this particular value.
 
-### The strangest thing I've seen a ternary do (in `Joint::render`)
+## The strangest thing I've seen a ternary do (in `Joint::render`)
 
 I don't know why, but this code snippet compiles to the following instructions.
 
@@ -404,13 +404,13 @@ There does not appear to be a way to clean up Ghidra's pseudocode to match the x
 
 Edit: this appears to be a common pattern for ternaries of integral value when either the true or false conditional value is `0`.
 
-### CMP instruction "regswaps" with pure operations (In `Navi::releasePikis`)
+## CMP instruction "regswaps" with pure operations (in `Navi::releasePikis`)
 
 The condition `colorIdx1 == pikiList[pikiIdx]->mColor` compiles to `cmp  [ebp-0x394], ecx`.
 
 The condition `pikiList[pikiIdx]->mColor == colorIdx1` compiles to `cmp  ecx, [ebp-0x394]`.
 
-### Post-Increment and Incrementing After Statement Can Look Identical (In `DynCollShape::createDupCollData`)
+## Post-Increment and Incrementing After Statement Can Look Identical (in `DynCollShape::createDupCollData`)
 
 The following two code snippets compile to the *exact same* x86:
 
@@ -422,7 +422,7 @@ trisInRoomCount++;
 mCollGroupList[room]->mTriangleList[trisInRoomCount++] = &mCollTriList[j];
 ```
 
-### Braced Initialization Of Primitive Type Arrays Looks Like Individual Initialization Of Elements (In `OGLGraphics::setClippingPlane`)
+## Braced Initialization Of Primitive Type Arrays Looks Like Individual Initialization Of Elements (in `OGLGraphics::setClippingPlane`)
 
 The following two code snippets generate the exact same x86 assembly.
 
@@ -442,7 +442,7 @@ glPlaneEquation[2] = plane->mNormal.z;
 glPlaneEquation[3] = plane->mOffset;
 ```
 
-### `CDQ`, `AND`, `ADD`, then `SAR` with no stack temporaries = signed division by power of 2.  (In `Texture::decodeData`)
+## `CDQ`, `AND`, `ADD`, then `SAR` with no stack temporaries = signed division by power of 2.  (in `Texture::decodeData`)
 
 - **CDQ**: Convert Doubleword to Quadword.  Doubles the size of the operand in register EAX by means of sign extension and stores the result in register EDX:EAX.
 - **SAR**: Arithmetic Right-Shift.
@@ -460,7 +460,7 @@ add  eax, edx
 sar  eax, 0x4
 ```
 
-### Unreachable Code Acts Weird (in `ActAttack::findTarget`)
+## Unreachable Code Acts Weird (in `ActAttack::findTarget`)
 
 Pure variable initialization and constructor calls seem to not exist in unreachable code following early return statements.
 
@@ -489,7 +489,7 @@ Creature* ActAttack::findTarget()
 }
 ```
 
-### The Curious Case Of The Switch Fakematch (In `DllMain`)
+## The Curious Case Of The Switch Fakematch (in `DllMain`)
 
 The following two implementations for `DllMain` compile to the exact same 100% matching x86 instructions.  This is because the line between named variables and compiler-generated temporaries (such as a switch case temporary) is blurry in functions as simple as this one.  Still, it's surprising to me that a switch with only one case exactly resembles a weirdly formatted if-statement.
 
@@ -519,7 +519,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 }
 ```
 
-### Compiler-Generated Destructors Do Less Work (in `RenderWindow::~RenderWindow`)
+## Compiler-Generated Destructors Do Less Work (in `RenderWindow::~RenderWindow`)
 
 In classes derived from a base containing virtual methods, it's possible to tell the difference between an compiler-generated destructor and an explicitly defined (and empty) destructor.  An explitly defined destructor will always re-set the virtual table member of the class.
 

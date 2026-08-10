@@ -1,4 +1,4 @@
-### `mr` vs `addi` memes
+## `mr` vs `addi` memes
 
 This is a deep topic with many examples, but basically there are two ways to copy a value from one GPR to another: `or rD, rS, r0` (aka `mr rD, rS`) and `add rD, rS, r0` (aka `addi rD, rS, 0`).  Both work because GPR0 is treated as the literal value zero in certain contexts.  Which one does MetroWerks use?  It depends!
 
@@ -56,7 +56,7 @@ mAnimator.initFlagMotions(level);  // HERE
 The compilation of the line I have marked with the comment `HERE` is what causes the unrolled for-loop earlier in the function to switch from using `mr r3, r31` to using `addi r3, r31, 0x0`.  But why is that?  I... really don't know.  My best guess is that named variables (using `u8 level` was necessary to match instruction ordering) behave differently from named parameters to inlined function bodies.
 
 
-### `FORCE_DONT_INLINE` memes and what commits fixed them
+## `FORCE_DONT_INLINE` memes and what commits fixed them
 
 `FORCE_DONT_INLINE` is a macro found in "types.h" that spits out tons of spurious (yet discarded and without side-effects) type casting operations that somehow overwhelm the automatic inlining score of the function containing it, stopping unwanted function inlining.  It has a handful of uses across the codebase, and they always indicate a fakematch (as nice as the code may appear).  As we are forced to improve the accuracy of our decompiled code over the course of DLL decompilation, let us record the times we were able to remove a `FORCE_DONT_INLINE` hack.
 
