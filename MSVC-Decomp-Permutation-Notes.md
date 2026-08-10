@@ -177,6 +177,94 @@ f32 tmp = (1.0f - cosTheta * 1.0f - cosTheta);
 ```
 Be wary of this unfortunate forced design flaw of the `SQUARE` macro when using it for matching or modding purposes.
 
+## Empty-Bodied If-Statements Cause Regswaps (Multiple Examples)
+
+The x86 instruction set architecture has three general-purpose registers (`EAX`, `ECX`, and `EDX`) which MSVC debug cycles through when performing intermediate primitive operations.  This includes loading variables from the stack or loading member variables through a pointer to an object.  At the same time, empty-bodied (and pure) if-statements gets elided even by debug MSVC.  This means that the registers that would have been used to evaluate the condition still get skipped in regalloc.
+
+- Loading a variable from the stack costs one (1) register in the cycle (the register that would have held the value).
+- Loading a member variable from a pointer to an object costs two (2) registers in the cycle (one that would have held the pointer to the object, e.g. `this`, and one that would have held the value).
+
+Interestingly, because MSVC debug [computes constant conditions at runtime](DLL-Decomp-Notes#cool-inaccessible-code-facts) (e.g. `if (false)`), constant value if-statements also cost one (1) register in the cycle (the register that would have held the constant value to compare against).  This fact enabled me to write the following situation-agnostic macro to assist with x86 regswaps caused by un-knowable missing code.  This macro should be used rather than guessing what invisible code is causing the regswap, because A) it's self-documenting in its purpose and B) there's no telling if this compiler bug is the only source of x86 regswaps.  Note that when I said "empty-bodied" if-statements, this also includes [statements with no side-effects](#discarded-and-non-overloaded-pure-operations-are-invisible-in-baseshaperead) (e.g. `((void)0)`).
+
+```c
+#define MSVC_CYCLE_REGISTERS(n) REPEAT(if (0)((void)0), n)
+```
+
+### Example: Likely Elided Member Variable Access In `Joint::Read`
+
+```cpp
+void Joint::read(RandomAccessStream& stream)
+{
+	...
+	
+	u16 flags      = stream.readInt();
+	mUseVolume     = (flags & 0x0001) != 0;
+	mUseLightGroup = (flags & 0x4000) != 0;
+
+	MSVC_CYCLE_REGISTERS(2);
+
+	mBounds.mMin.read(stream);
+	mBounds.mMax.read(stream);
+	float _ = stream.readFloat();
+
+	...
+}
+```
+
+```
+mov   ecx, [ebp-0x10]      # Load `this` pointer
+mov   [ecx+0xca], al       # Store result of `(flags & 0x4000) != 0` in `mUseLightGroup`
+
+# Note 1
+
+mov   ecx, [ebp+0x8]       # Load `stream` reference
+push  ecx                  # Pass `stream` as parameter to `Vector3f::read`
+mov   ecx, [ebp-0x10]      # Load `this` pointer
+add   ecx, 0xcc            # Calculate effective address of `this->mBounds.mMin`
+call  public: void __thiscall Vector3f::read(class Stream &)
+
+# Note 2
+
+mov   edx, [ebp+0x8]       # Load `stream` reference
+push  edx                  # Pass `stream` as parameter to `Vector3f::read`
+mov   ecx, [ebp-0x10]      # Load `this` pointer
+add   ecx, 0xd8            # Calculate effective address of `this->mBounds.mMax`
+call  public: void __thiscall Vector3f::read(class Stream &)
+
+# Note 3
+
+mov   eax, [ebp+0x8]       # Load `stream` reference
+mov   edx, [eax]           # Load vftable from `stream` object
+mov   esi, esp             # Backup ESP register for later `__chkesp` call
+mov   ecx, [ebp+0x8]       # Load `stream` reference
+call  dword ptr [edx+0xc]  # Call `Stream::readFloat` virtual member function
+```
+
+1. Note that even though `ECX` was just used to load a pointer, it is used again immediately following this note comment.  Prior to adding the `MSVC_CYCLE_REGISTERS(2)` macro for matching, the next register that was used here was `EDX` as expected.  Mind that while `ECX` is also required for the `__thiscall` calling convention, its usage there does *not* affect the register cycle.
+2. Observe the usual cycle of register allocation here.  After `ECX`, `EDX` is used.
+3. After `EDX`, the cycle restarts and `EAX` is used again.  As an aside; following this virtual member function call and the `__chkesp` call necessary to verify the integrity of the stack pointer, for some reason the register cycle starts anew at `EAX` with or without the `MSVC_CYCLE_REGISTERS(2)` macro.  I cannot currently explain this.
+
+### Example: Hypothetical Occurrance In `ArrowCenterCallBack::ArrowCenterCallBack`
+
+While I was searching the codebase a different purpose, I came across an empty-bodied if-statement at the end of `ArrowCenterCallBack::ArrowCenterCallBack`.  While this causes no x86 regswaps in the function, some quick testing shows that if there were any more statements following this if-statement, they would start cycling from `EAX` rather than `ECX` (equivalent to `MSVC_CYCLE_REGISTERS(2)`).
+
+```cpp
+ArrowCenterCallBack::ArrowCenterCallBack(P2DPane* pane, DrawContainer* container, f32 p3)
+{
+	...
+
+	// This is just to spawn a random cmpwi that doesn't show up in the DLL.   The
+	// second condition does not spawn but I assume it's the one from `setTexture`.
+	if (mArrowType == ARROW_None || mArrowType == ARROW_Both) { }
+}
+```
+
+The situation in the DOL is even more interesting and I have commented on it [here](MWCC-Decomp-Permutation-Notes#Orphaned-cmpwi-instruction-in-ArrowCenterCallBackArrowCenterCallBack).
+
+### Example: Inadmissable Occurrance In `ActAttack::findTarget`
+
+`ActAttack::findTarget` also requires a `MSVC_CYCLE_REGISTERS(2)` in order to match, but that function is already weird for reasons discussed [here](#Unreachable-Code-Acts-Weird-in-ActAttackfindTarget), so I wouldn't discount the possibility that the regswap is caused by other unreachable code weirdness and not necessarily an empty-bodied if-statement.
+
 ## Downcasting, Masking, and Converting To `bool` (in `Joint::read`)
 
 `Joint::mUseVolume` and `Joint::mUseLightGroup` are booleans.
@@ -316,7 +404,7 @@ The above code contains an explicit cast from `int` to `unsigned int` (the typed
 
 ## Enums Affect Matching (in `Joint::render`)
 
-For context, we are dealing with the following enum;
+For context, we are dealing with the following enum (which no longer exists in the codebase):
 
 ```cpp
 class Joint {
