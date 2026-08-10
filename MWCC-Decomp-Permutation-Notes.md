@@ -162,3 +162,23 @@ bl      CallMe()
 ```
 
 Now this `cmplwi` instruction is now the same as the corrupted orphaned `cmplwi` instruction.  Note that this MWCC optimization for the compound logical **OR** of conditions does not apply to the compound logical **AND** of conditions.
+
+## 32-bit comparison optimization (In `__DSPCheckMXICBoot2`)
+
+These two if-statements compile to identical instructions, though the former is definitely a fakematch.
+
+```cpp
+if ((mail + 0x7F8F0000) == 0xFEED)
+```
+```cpp
+if (mail == 0x8071FEED)
+```
+
+So do these two if-statements.  This is also an example of the logical OR compound condition optimization for contiguous comparisons.
+
+```cpp
+if ((mail + 0x3F010000) <= 1)
+```
+```cpp
+if (mail == 0xC0FF0000 || mail == 0xC0FF0001)
+```
