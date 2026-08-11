@@ -2,6 +2,12 @@ While the MetroWerks linker map gives a mostly definitive listing of the names f
 
 To my knowledge, the order in which the object files are presented in the below tables represents the linking order of each executable (not including information regarding static libraries).
 
+# IMPORTANT NOTE UNTIL THIS PAGE IS PROPERLY UPDATED (TODO)
+
+The "sysDolphin" directory is confirmed to have existed from a source(?) in New Play Control! Pikmin (rather than it being just the name of a library).  Additionally, the files contained in that directory have many differences in the Win32 version of Pikmin.  This must mean that the developers had two copies of some files: one in "sysCore" for Windows, and another in "sysDolphin" for GCN.  Also, there was a sysBootupDolphin folder for sysBootup.cpp.
+
+So here is the TODO: Figure out what the source for this information is (Troy posting a txt file on Discord is not enough) and add that to this page in an appropriate manner.
+
 ## Additional information
 
 For reasons that are unknown, certain `__FILE__` macro expansions contain the original capitalization of the filepaths.  This includes the following:
