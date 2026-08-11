@@ -118,9 +118,9 @@ These are the output of a two GhidraScripts I (Minty Meeo) wrote to make Ghidra 
 
 ## Recognizing Operator New in the DLL
 
-The DLL is well-regarded for how nothing ever inlines, but `operator new` is an exception to that rule.  Ghidra's decompiled pseudocode will usually show `operator new`'s appearance in code like the following:
+Ghidra's decompiled pseudocode will usually show `operator new`'s appearance in code like the following:
 ```c
-alloc_result = System::alloc(CLASS_SIZE);
+alloc_result = operator_new(CLASS_SIZE);
 new_counter = 3;
 if (alloc_result == 0) {
   new_result = 0;
@@ -130,11 +130,8 @@ else {
 }
 new_counter = 0xffffffff;
 ```
+
 `new_counter` is a MSVC-generated variable seemingly for debug builds to count how many times `operator new` has been used in that function's scope.  `new_counter` is initialized to -1 extremely early in the function, before the `ExceptionList` stuff and even before base class and member initialization in constructors.  The first time `operator new` is used, `new_counter` = 0; the second time, `new_counter` = 1; and so on.  `new_counter` is reassigned the value -1 after each `operator new` call is done.
-
-## Operator New In sysCore.dll, Specifically
-
-in sysCore.dll, it would appear `operator new` is not inlined at all, for instance in `AyuCache::AyuCache`.  This reveals that `operator new` has a custom calling convention which accepts the `std::size_t count` parameter via the `EAX` register.
 
 ## Differences in ABI: Vtables in MWCC vs MSVC
 
