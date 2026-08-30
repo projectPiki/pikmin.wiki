@@ -56,11 +56,47 @@ mAnimator.initFlagMotions(level);  // HERE
 The compilation of the line I have marked with the comment `HERE` is what causes the unrolled for-loop earlier in the function to switch from using `mr r3, r31` to using `addi r3, r31, 0x0`.  But why is that?  I... really don't know.  My best guess is that named variables (using `u8 level` was necessary to match instruction ordering) behave differently from named parameters to inlined function bodies.
 
 
-## `FORCE_DONT_INLINE` memes and what commits fixed them
+## Compiler memes and what commits fixed them
 
-`FORCE_DONT_INLINE` is a macro found in "types.h" that spits out tons of spurious (yet discarded and without side-effects) type casting operations that somehow overwhelm the automatic inlining score of the function containing it, stopping unwanted function inlining.  It has a handful of uses across the codebase, and they always indicate a fakematch (as nice as the code may appear).  As we are forced to improve the accuracy of our decompiled code over the course of DLL decompilation, let us record the times we were able to remove a `FORCE_DONT_INLINE` hack.
+As we are forced to improve the accuracy of our decompiled code over the course of DLL decompilation, let us record the times we were able to remove a significant and/or unusual fakematching macro from our "types.h" header.
+
+### FORCE_DONT_INLINE
+
+`FORCE_DONT_INLINE` is a macro that spits out tons of spurious (yet discarded and without side-effects) type casting operations that somehow overwhelm the automatic inlining score of the function containing it, stopping unwanted function inlining.  It has a handful of uses across the codebase, and they always indicate a fakematch (as nice as the code may appear).
+
+```c
+#define FORCE_DONT_INLINE REPEAT16(REPEAT10((void*)0))
+```
 
 - [Solve `FORCE_DONT_INLINE` meme in `GeneratorCache::dump`](https://github.com/projectPiki/pikmin/commit/b1eb98d96d144b576228ca5433ad2f871e53f6e3)
+
+### BUMP_REGISTER
+
+`BUMP_REGISTER` is a macro containing an abuse of inline PowerPC assembly which, while the compiler is able to optimize it away, also makes the compiler averse to using the given register for the entire function.  It has very few uses across the codebase.
+
+```c
+#define BUMP_REGISTER(reg) { asm { mr reg, reg } }((void)0)
+```
+
+- [Solve `BUMP_REGISTER` meme in `StageInf::saveCard`](https://github.com/projectPiki/pikmin/commit/8ef3c91f3bd783ce094367d0d3c61bef596ffa75)
+
+There was also this fakematch for `System::findAddress` from while I was decompiling it:
+```cpp
+immut char* System::findAddress(u32 address)
+{
+    BUMP_REGISTER(r6); // Man idk anymore.
+    SymbolInfo *next, *curr = mBuildMapFuncList;
+    while (curr != nullptr) {
+        next        = curr->mNext;
+        u32 minAddr = curr->mVirtualAddress;
+        u32 maxAddr = next->mVirtualAddress;
+        if (address >= minAddr && address < maxAddr)
+            return curr->mDemangledName;
+        curr = next;
+    }
+    return nullptr;
+}
+```
 
 ## Orphaned `cmpwi` instruction (in `ArrowCenterCallBack::ArrowCenterCallBack`)
 
